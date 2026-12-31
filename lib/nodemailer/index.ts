@@ -9,7 +9,7 @@ const escapeHtml = (value: string) =>
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-const getSenderAddress = () => process.env.NODEMAILER_EMAIL || 'signalist@jsmastery.pro';
+const getSenderAddress = () => process.env.NODEMAILER_EMAIL || 'darshangaikwad6712@gmail.com';
 
 const ensureMailConfig = () => {
     if (!process.env.NODEMAILER_EMAIL || !process.env.NODEMAILER_PASSWORD) {
@@ -23,6 +23,14 @@ export const transporter = nodemailer.createTransport({
         user: process.env.NODEMAILER_EMAIL,
         pass: process.env.NODEMAILER_PASSWORD,
     },
+});
+
+transporter.verify((error) => {
+  if (error) {
+    console.error("SMTP connection failed:", error);
+  } else {
+    console.log("SMTP server is ready to send emails!");
+  }
 });
 
 export const sendWelcomeEmail = async ({ email, name, intro }: WelcomeEmailData) => {
