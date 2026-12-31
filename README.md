@@ -1,4 +1,4 @@
-::: {align="center"}
+
 # Signalist
 
 ### AI-Powered Stock Market Tracking & Insights Platform
@@ -98,8 +98,8 @@ Make sure the following tools are installed:
 ### 1. Clone the repository
 
 ``` bash
-git clone <your-repository-url>
-cd <your-project-folder>
+git clone (https://github.com/Darshang45/Signalist.git)
+cd signalist
 ```
 
 ### 2. Install dependencies
@@ -283,6 +283,4 @@ Potential areas for further development include:
 
 ------------------------------------------------------------------------
 
-::: {align="center"}
 **Signalist --- Stock market information and insights in one place.**
-:::
