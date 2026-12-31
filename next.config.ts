@@ -1,3 +1,4 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -7,6 +8,12 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+
+  // Prevent Server Action arguments from appearing in terminal logs
+  logging: {
+  serverFunctions: false,
+},
+
   turbopack: {
     rules: {
       "*.css": {
