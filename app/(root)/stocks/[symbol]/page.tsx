@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import TradingViewWidget from "@/components/TradingViewWidget";
 import WatchlistButton from "@/components/WatchlistButton";
 import {
@@ -10,7 +11,13 @@ import {
 } from "@/lib/constants";
 export const instant = false;
 export default async function StockDetails({ params }: StockDetailsPageProps) {
-  const { symbol } = await params;
+  const { symbol: rawSymbol } = await params;
+  const symbol = decodeURIComponent(rawSymbol).trim().toUpperCase();
+
+  if (!symbol || !/^[A-Z0-9.:-]+$/.test(symbol)) {
+    notFound();
+  }
+
   const scriptUrl = `https://s3.tradingview.com/external-embedding/embed-widget-`;
 
   return (
@@ -42,7 +49,7 @@ export default async function StockDetails({ params }: StockDetailsPageProps) {
         {/* Right column */}
         <div className="flex flex-col gap-6">
           <div className="flex items-center justify-between">
-            <WatchlistButton symbol={symbol.toUpperCase()} company={symbol.toUpperCase()} isInWatchlist={false} />
+            <WatchlistButton symbol={symbol} company={symbol} isInWatchlist={false} />
           </div>
 
           <TradingViewWidget

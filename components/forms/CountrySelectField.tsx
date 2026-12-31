@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useState } from 'react';
-import { Control, Controller, FieldError } from 'react-hook-form';
+import { useMemo, useState } from 'react';
+import { Controller, FieldValues } from 'react-hook-form';
 import {
     Popover,
     PopoverContent,
@@ -22,25 +21,19 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import countryList from 'react-select-country-list';
 
-type CountrySelectProps = {
-    name: string;
-    label: string;
-    control: Control<any>;
-    error?: FieldError;
-    required?: boolean;
-};
-
 const CountrySelect = ({
+                           id,
                            value,
                            onChange,
                        }: {
+    id: string;
     value: string;
     onChange: (value: string) => void;
 }) => {
     const [open, setOpen] = useState(false);
 
-    // Get country options with flags
-    const countries = countryList().getData();
+    // Get country options with flags (memoized so it is only built once)
+    const countries = useMemo(() => countryList().getData(), []);
 
     // Helper function to get flag emoji
     const getFlagEmoji = (countryCode: string) => {
@@ -55,6 +48,7 @@ const CountrySelect = ({
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
+                    id={id}
                     variant='outline'
                     role='combobox'
                     aria-expanded={open}
@@ -72,7 +66,7 @@ const CountrySelect = ({
                 </Button>
             </PopoverTrigger>
             <PopoverContent
-                className='w-full p-0 bg-gray-800 border-gray-600'
+                className='min-w-[260px] w-[var(--radix-popover-trigger-width)] p-0 bg-gray-800 border-gray-600'
                 align='start'
             >
                 <Command className='bg-gray-800 border-gray-600'>
@@ -115,13 +109,13 @@ const CountrySelect = ({
     );
 };
 
-export const CountrySelectField = ({
+export const CountrySelectField = <T extends FieldValues>({
                                        name,
                                        label,
                                        control,
                                        error,
                                        required = false,
-                                   }: CountrySelectProps) => {
+                                   }: CountrySelectProps<T>) => {
     return (
         <div className='space-y-2'>
             <Label htmlFor={name} className='form-label'>
@@ -134,7 +128,7 @@ export const CountrySelectField = ({
                     required: required ? `Please select ${label.toLowerCase()}` : false,
                 }}
                 render={({ field }) => (
-                    <CountrySelect value={field.value} onChange={field.onChange} />
+                    <CountrySelect id={name} value={field.value} onChange={field.onChange} />
                 )}
             />
             {error && <p className='text-sm text-red-500'>{error.message}</p>}

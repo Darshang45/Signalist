@@ -7,7 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 
 export const formatTimeAgo = (timestamp: number) => {
   const now = Date.now();
-  const diffInMs = now - timestamp * 1000; // Convert to milliseconds
+  const diffInMs = Math.max(0, now - timestamp * 1000); // Convert to milliseconds
   const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
   const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
 
@@ -84,21 +84,31 @@ export const formatArticle = (
     isCompanyNews: boolean,
     symbol?: string,
     index: number = 0
-) => ({
-  id: isCompanyNews ? Date.now() + Math.random() : article.id + index,
-  headline: article.headline!.trim(),
-  summary:
-      article.summary!.trim().substring(0, isCompanyNews ? 200 : 150) + '...',
-  source: article.source || (isCompanyNews ? 'Company News' : 'Market News'),
-  url: article.url!,
-  datetime: article.datetime!,
-  image: article.image || '',
-  category: isCompanyNews ? 'company' : article.category || 'general',
-  related: isCompanyNews ? symbol! : article.related || '',
-});
+) => {
+  const trimmedSummary = article.summary!.trim();
+  const maxLength = isCompanyNews ? 200 : 150;
+  const summary =
+    trimmedSummary.length > maxLength
+      ? `${trimmedSummary.substring(0, maxLength)}...`
+      : trimmedSummary;
+
+  return {
+    id: article.id ? article.id + index : (article.datetime || 0) + index,
+    headline: article.headline!.trim(),
+    summary,
+    source: article.source || (isCompanyNews ? 'Company News' : 'Market News'),
+    url: article.url!,
+    datetime: article.datetime!,
+    image: article.image || '',
+    category: isCompanyNews ? 'company' : article.category || 'general',
+    related: isCompanyNews ? symbol! : article.related || '',
+  };
+};
 
 export const formatChangePercent = (changePercent?: number) => {
-  if (!changePercent) return '';
+  if (changePercent === undefined || changePercent === null || !Number.isFinite(changePercent)) {
+    return '';
+  }
   const sign = changePercent > 0 ? '+' : '';
   return `${sign}${changePercent.toFixed(2)}%`;
 };

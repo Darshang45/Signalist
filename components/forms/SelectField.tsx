@@ -1,5 +1,5 @@
 import {Label} from "@/components/ui/label";
-import {Controller} from "react-hook-form";
+import {Controller, FieldValues} from "react-hook-form";
 import {
     Select,
     SelectContent,
@@ -8,7 +8,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 
-const SelectField = ({ name, label, placeholder, options, control, error, required = false }: SelectFieldProps) => {
+const SelectField = <T extends FieldValues>({ name, label, placeholder, options, control, error, required = false }: SelectFieldProps<T>) => {
     return (
         <div className="space-y-2">
             <Label htmlFor={name} className="form-label">{label}</Label>
@@ -21,7 +21,7 @@ const SelectField = ({ name, label, placeholder, options, control, error, requir
                 }}
                 render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="select-trigger">
+                        <SelectTrigger id={name} className="select-trigger">
                             <SelectValue placeholder={placeholder} />
                         </SelectTrigger>
                         <SelectContent className="bg-gray-800 border-gray-600 text-white">
@@ -31,10 +31,10 @@ const SelectField = ({ name, label, placeholder, options, control, error, requir
                                 </SelectItem>
                             ))}
                         </SelectContent>
-                        {error && <p className="text-sm text-red-500">{error.message}</p>}
                     </Select>
                 )}
             />
+            {error && <p className="text-sm text-red-500">{error.message}</p>}
         </div>
     )
 }

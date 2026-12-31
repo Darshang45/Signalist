@@ -1,10 +1,9 @@
-'use server';
-
 import { connectToDatabase } from '@/database/mongoose';
 import { Watchlist } from '@/database/models/watchlist.model';
 
 export async function getWatchlistSymbolsByEmail(email: string): Promise<string[]> {
-  if (!email) return [];
+  const normalizedEmail = email?.trim().toLowerCase();
+  if (!normalizedEmail) return [];
 
   try {
     const mongoose = await connectToDatabase();
@@ -12,7 +11,9 @@ export async function getWatchlistSymbolsByEmail(email: string): Promise<string[
     if (!db) throw new Error('MongoDB connection not found');
 
     // Better Auth stores users in the "user" collection
-    const user = await db.collection('user').findOne<{ _id?: unknown; id?: string; email?: string }>({ email });
+    const user = await db
+      .collection('user')
+      .findOne<{ _id?: unknown; id?: string; email?: string }>({ email: normalizedEmail });
 
     if (!user) return [];
 
@@ -22,7 +23,7 @@ export async function getWatchlistSymbolsByEmail(email: string): Promise<string[
     const items = await Watchlist.find({ userId }, { symbol: 1 }).lean();
     return items.map((i) => String(i.symbol));
   } catch (err) {
-    console.error('getWatchlistSymbolsByEmail error:', err);
+    console.error('getWatchlistSymbolsByEmail error:', err instanceof Error ? err.message : 'Unknown error');
     return [];
   }
 }
