@@ -17,21 +17,36 @@ const ensureMailConfig = () => {
     }
 };
 
+// export const transporter = nodemailer.createTransport({
+//     service: 'gmail',
+//     auth: {
+//         user: process.env.NODEMAILER_EMAIL,
+//         pass: process.env.NODEMAILER_PASSWORD,
+//     },
+// });
+
 export const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+
     auth: {
         user: process.env.NODEMAILER_EMAIL,
         pass: process.env.NODEMAILER_PASSWORD,
     },
+
+    connectionTimeout: 20000,
+    greetingTimeout: 20000,
+    socketTimeout: 30000,
 });
 
-transporter.verify((error) => {
-  if (error) {
-    console.error("SMTP connection failed:", error);
-  } else {
-    console.log("SMTP server is ready to send emails!");
-  }
-});
+// transporter.verify((error) => {
+//   if (error) {
+//     console.error("SMTP connection failed:", error);
+//   } else {
+//     console.log("SMTP server is ready to send emails!");
+//   }
+// });
 
 export const sendWelcomeEmail = async ({ email, name, intro }: WelcomeEmailData) => {
     ensureMailConfig();
