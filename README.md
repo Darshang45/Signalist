@@ -9,6 +9,7 @@ and receive personalized stock alerts and AI-powered market summaries.
 **Built with Next.js · TypeScript · MongoDB · Better Auth · Inngest**
 :::
 
+🌐 **Live Demo:** [Explore Signalist](http://signalist-phi-bice.vercel.app/)
 ------------------------------------------------------------------------
 
 ## Overview
